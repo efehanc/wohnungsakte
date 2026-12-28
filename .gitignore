@@ -1,0 +1,6 @@
+# Backups enthalten echte Daten und dürfen nie auf GitHub landen
+wohnungsakte-backup*
+
+# Nur für die Vorschau auf diesem Mac
+.claude/
+.DS_Store

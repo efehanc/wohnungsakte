@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eef2f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101716" media="(prefers-color-scheme: dark)">
+  <title>Wohnungsakte</title>
+  <meta name="description" content="Mängel, Nachrichten und Termine rund um die Wohnung">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="symbole/symbol.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="symbole/symbol-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Der Inhalt: drei Seiten, von denen immer nur eine sichtbar ist -->
+  <main>
+
+    <section class="seite" id="seite-maengel">
+      <h1>Mängel</h1>
+      <ul class="karten" id="mangel-liste" hidden></ul>
+      <div class="leer" id="mangel-leer" hidden>
+        <svg class="leer-bild" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M12 10v4M12 16.8v.01"/></svg>
+        <h2>Noch keine Mängel</h2>
+        <p>Halte hier fest, was in der Wohnung kaputt ist, mit Foto, Datum und Status.</p>
+      </div>
+      <div class="fuss">
+        <button class="knopf" type="button" id="mangel-neu">Mangel erfassen</button>
+      </div>
+    </section>
+
+    <section class="seite" id="seite-chronik" hidden>
+      <h1>Chronik</h1>
+      <div id="chronik-liste" hidden></div>
+      <div class="leer" id="chronik-leer" hidden>
+        <svg class="leer-bild" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5v5"/><circle cx="6" cy="7" r="2.2"/><circle cx="6" cy="17" r="2.2"/><path d="M12 7h8M12 17h6"/></svg>
+        <h2>Noch keine Einträge</h2>
+        <p>Hier sammelst du Nachrichten und Termine rund um die Wohnung, nach Datum sortiert.</p>
+      </div>
+      <div class="fuss">
+        <button class="knopf" type="button" id="chronik-neu">Eintrag hinzufügen</button>
+      </div>
+    </section>
+
+    <section class="seite" id="seite-mehr" hidden>
+      <h1>Mehr</h1>
+
+      <p class="tipp" id="installieren" hidden></p>
+
+      <h2 class="gruppe">Backup</h2>
+      <div class="liste">
+        <button type="button" id="backup-sichern">Backup sichern</button>
+        <button type="button" id="backup-einlesen">Backup einlesen</button>
+      </div>
+      <input id="backup-datei" type="file" accept=".json,application/json" hidden>
+      <p class="fussnote" id="backup-stand"></p>
+
+      <h2 class="gruppe">Export</h2>
+      <div class="liste">
+        <button type="button" id="pdf-oeffnen">Als PDF exportieren</button>
+      </div>
+
+      <p class="fussnote">Deine Daten liegen nur auf diesem Gerät. Geht es verloren, hilft nur ein Backup.</p>
+    </section>
+
+  </main>
+
+  <!-- Kurze Meldung, die unten kurz auftaucht -->
+  <div class="meldung" id="meldung" role="status"></div>
+
+  <!-- Die Reiter unten -->
+  <nav class="reiter" aria-label="Hauptnavigation">
+    <a href="#maengel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M12 10v4M12 16.8v.01"/></svg>
+      Mängel
+    </a>
+    <a href="#chronik">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5v5"/><circle cx="6" cy="7" r="2.2"/><circle cx="6" cy="17" r="2.2"/><path d="M12 7h8M12 17h6"/></svg>
+      Chronik
+    </a>
+    <a href="#mehr">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+      Mehr
+    </a>
+  </nav>
+
+  <!-- Vorlage für eine Karte in der Mängelliste. maengel.js füllt sie für jeden Mangel aus. -->
+  <template id="mangel-vorlage">
+    <li>
+      <button class="karte" type="button">
+        <img class="karte-bild" alt="" hidden>
+        <span class="karte-text">
+          <span class="karte-titel"></span>
+          <span class="karte-info"></span>
+        </span>
+        <span class="status"></span>
+      </button>
+    </li>
+  </template>
+
+  <!-- Formular: neuer Mangel oder Mangel bearbeiten -->
+  <dialog class="formular" id="mangel-dialog" aria-labelledby="mangel-ueberschrift">
+    <form id="mangel-formular" autocomplete="off">
+      <div class="kopf">
+        <h2 id="mangel-ueberschrift">Neuer Mangel</h2>
+        <button class="text-knopf" type="button" id="mangel-abbrechen">Abbrechen</button>
+      </div>
+
+      <label class="feld">
+        <span>Was ist kaputt?</span>
+        <input name="titel" type="text" required pattern=".*\S.*" title="Bitte kurz beschreiben, was kaputt ist" maxlength="120" placeholder="z. B. Heizung wird nicht warm">
+      </label>
+
+      <fieldset class="feld">
+        <legend>Fotos</legend>
+        <div class="foto-vorschau" id="foto-vorschau" hidden></div>
+        <div class="auswahl">
+          <!-- capture öffnet auf dem Handy direkt die Kamera -->
+          <label><input id="foto-aufnehmen" type="file" accept="image/*" capture="environment">Aufnehmen</label>
+          <label><input id="foto-auswaehlen" type="file" accept="image/*" multiple>Auswählen</label>
+        </div>
+        <p class="foto-status" id="foto-status" role="status"></p>
+      </fieldset>
+
+      <label class="feld">
+        <span>Raum</span>
+        <input name="raum" type="text" maxlength="60" placeholder="z. B. Bad">
+      </label>
+
+      <label class="feld">
+        <span>Festgestellt am</span>
+        <input name="datum" type="date" required>
+      </label>
+
+      <fieldset class="feld">
+        <legend>Status</legend>
+        <div class="auswahl">
+          <label data-status="offen"><input name="status" type="radio" value="offen">Offen</label>
+          <label data-status="gemeldet"><input name="status" type="radio" value="gemeldet">Gemeldet</label>
+          <label data-status="arbeit"><input name="status" type="radio" value="arbeit">In Arbeit</label>
+          <label data-status="behoben"><input name="status" type="radio" value="behoben">Behoben</label>
+        </div>
+      </fieldset>
+
+      <label class="feld">
+        <span>Beschreibung</span>
+        <textarea name="beschreibung" rows="4" placeholder="Seit wann, wie oft, was genau?"></textarea>
+      </label>
+
+      <div class="feld" id="mangel-chronik" hidden>
+        <span>Chronik zu diesem Mangel</span>
+        <div class="liste" id="mangel-chronik-liste"></div>
+      </div>
+
+      <button class="text-knopf gefahr" type="button" id="mangel-loeschen">Mangel löschen</button>
+
+      <div class="fuss">
+        <button class="knopf" type="submit" id="mangel-speichern">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Vorlage für eine Karte in der Chronik. chronik.js füllt sie aus. -->
+  <template id="chronik-vorlage">
+    <li>
+      <button class="karte oben" type="button">
+        <span class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><use></use></svg></span>
+        <span class="karte-text">
+          <span class="karte-zeit"></span>
+          <span class="karte-titel"></span>
+          <span class="karte-info"></span>
+          <span class="karte-auszug"></span>
+          <span class="karte-mangel"></span>
+        </span>
+      </button>
+    </li>
+  </template>
+
+  <!-- Symbole für die vier Arten von Einträgen -->
+  <svg hidden>
+    <symbol id="symbol-erhalten" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 7.5v5.5m-2.5-2.5L12 13l2.5-2.5"/></symbol>
+    <symbol id="symbol-gesendet" viewBox="0 0 24 24"><path d="M20 5H4v11h11l5 4z"/><path d="M12 13V7.5M9.5 10 12 7.5l2.5 2.5"/></symbol>
+    <symbol id="symbol-anruf" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/></symbol>
+    <symbol id="symbol-termin" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 11h16M8 3.5V8M16 3.5V8"/></symbol>
+  </svg>
+
+  <!-- Formular: neuer Eintrag oder Eintrag bearbeiten -->
+  <dialog class="formular" id="chronik-dialog" aria-labelledby="chronik-ueberschrift">
+    <form id="chronik-formular" autocomplete="off">
+      <div class="kopf">
+        <h2 id="chronik-ueberschrift">Neuer Eintrag</h2>
+        <button class="text-knopf" type="button" id="chronik-abbrechen">Abbrechen</button>
+      </div>
+
+      <fieldset class="feld">
+        <legend>Art</legend>
+        <div class="auswahl">
+          <label><input name="art" type="radio" value="erhalten">Nachricht erhalten</label>
+          <label><input name="art" type="radio" value="gesendet">Nachricht gesendet</label>
+          <label><input name="art" type="radio" value="anruf">Anruf</label>
+          <label><input name="art" type="radio" value="termin">Termin</label>
+        </div>
+      </fieldset>
+
+      <label class="feld">
+        <span>Worum geht es?</span>
+        <input name="titel" type="text" required pattern=".*\S.*" title="Bitte kurz beschreiben, worum es geht" maxlength="120" placeholder="z. B. Termin für die Reparatur">
+      </label>
+
+      <label class="feld">
+        <span>Mit wem?</span>
+        <input name="kontakt" type="text" maxlength="80" placeholder="z. B. Hausverwaltung">
+      </label>
+
+      <div class="paar">
+        <label class="feld">
+          <span>Datum</span>
+          <input name="datum" type="date" required>
+        </label>
+        <label class="feld">
+          <span>Uhrzeit</span>
+          <input name="uhrzeit" type="time">
+        </label>
+      </div>
+
+      <label class="feld">
+        <span>Gehört zu Mangel</span>
+        <select name="mangelId"></select>
+      </label>
+
+      <label class="feld">
+        <span>Text oder Notiz</span>
+        <textarea name="text" rows="5" placeholder="Nachricht hier einfügen oder kurz notieren"></textarea>
+      </label>
+
+      <button class="text-knopf gefahr" type="button" id="chronik-loeschen">Eintrag löschen</button>
+
+      <div class="fuss">
+        <button class="knopf" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Auswahl für den PDF-Export -->
+  <dialog class="formular" id="pdf-dialog" aria-labelledby="pdf-ueberschrift">
+    <form id="pdf-formular" autocomplete="off">
+      <div class="kopf">
+        <h2 id="pdf-ueberschrift">PDF-Export</h2>
+        <button class="text-knopf" type="button" id="pdf-abbrechen">Abbrechen</button>
+      </div>
+
+      <label class="feld">
+        <span>Welche Mängel?</span>
+        <select name="auswahl"></select>
+      </label>
+
+      <fieldset class="feld">
+        <legend>Chronik</legend>
+        <div class="auswahl">
+          <label><input name="chronik" type="radio" value="mit" checked>Mit Chronik</label>
+          <label><input name="chronik" type="radio" value="ohne">Ohne Chronik</label>
+        </div>
+      </fieldset>
+
+      <label class="feld">
+        <span>Wohnung (freiwillig, steht oben im PDF)</span>
+        <input name="wohnung" type="text" maxlength="160" placeholder="z. B. Musterstraße 1, 2. Stock links">
+      </label>
+
+      <div class="fuss">
+        <button class="knopf" type="submit">PDF vorbereiten</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Ein Foto groß ansehen -->
+  <dialog class="foto-ansicht" id="foto-dialog" aria-label="Foto">
+    <div class="foto-leiste">
+      <button type="button" id="foto-entfernen">Entfernen</button>
+      <button type="button" id="foto-schliessen" autofocus>Schließen</button>
+    </div>
+    <img id="foto-gross" alt="Foto des Mangels">
+  </dialog>
+
+  <!-- Kleine Rückfrage, z. B. vor dem Löschen -->
+  <dialog class="frage" id="frage" aria-labelledby="frage-titel" aria-describedby="frage-text">
+    <h2 id="frage-titel"></h2>
+    <p id="frage-text"></p>
+    <form method="dialog">
+      <button class="knopf" id="frage-ja" value="ja"></button>
+      <button class="knopf zweitrangig" id="frage-nein" value="nein" autofocus></button>
+    </form>
+  </dialog>
+
+  <!-- Druckansicht fürs PDF, auf dem Bildschirm unsichtbar. pdf.js füllt sie. -->
+  <div id="druck"></div>
+
+  <script src="speicher.js"></script>
+  <script src="app.js"></script>
+  <script src="fotos.js"></script>
+  <script src="maengel.js"></script>
+  <script src="chronik.js"></script>
+  <script src="backup.js"></script>
+  <script src="pdf.js"></script>
+</body>
+</html>

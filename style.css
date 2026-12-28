@@ -1,0 +1,774 @@
+/* ---------- Farben ----------
+   Alle Farben stehen hier oben. Willst du eine ändern, reicht eine Zeile. */
+:root {
+  color-scheme: light dark;
+  --hintergrund: #eef2f3;
+  --flaeche: #ffffff;
+  --linie: #d9e0e1;
+  --text: #16211f;
+  --text-leise: #56655f;
+  --akzent: #0f665a;
+  --auf-akzent: #ffffff;
+  --rand: #84928e;
+  --rot: #b3261e;
+  --gelb: #855000;
+  --blau: #1d5fa8;
+  --gruen: #1e7038;
+}
+
+/* Dunkler Modus: gilt automatisch, wenn das Handy darauf eingestellt ist */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hintergrund: #101716;
+    --flaeche: #1b2523;
+    --linie: #2c3936;
+    --text: #e9efed;
+    --text-leise: #9fb0ab;
+    --akzent: #63c9b7;
+    --auf-akzent: #06241f;
+    --rand: #687a75;
+    --rot: #ff9d94;
+    --gelb: #f2bd62;
+    --blau: #8fc3ff;
+    --gruen: #7fd69a;
+  }
+}
+
+/* ---------- Grundlagen ---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh; /* echte Bildschirmhöhe, auch mit Browserleiste */
+  background: var(--hintergrund);
+  color: var(--text);
+  font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--akzent);
+  outline-offset: 2px;
+}
+
+/* ---------- Seiten ---------- */
+main {
+  flex: 1;
+  overflow-y: auto;
+  padding-top: env(safe-area-inset-top);
+}
+
+.seite {
+  display: flex;
+  flex-direction: column;
+  max-width: 560px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 20px 20px 0;
+}
+
+h1 {
+  margin-bottom: 16px;
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Leere Seite ---------- */
+.leer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 12px;
+  text-align: center;
+}
+
+.leer-bild {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 16px;
+  color: var(--akzent);
+  stroke-width: 1.2;
+}
+
+.leer h2 {
+  margin-bottom: 6px;
+  font-size: 20px;
+}
+
+.leer p {
+  max-width: 30ch;
+  color: var(--text-leise);
+}
+
+/* ---------- Großer Knopf ---------- */
+.knopf {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.knopf:active {
+  opacity: 0.8;
+}
+
+.knopf:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.knopf.gefahr {
+  background: var(--rot);
+  color: var(--flaeche);
+}
+
+.knopf.zweitrangig {
+  background: var(--linie);
+  color: var(--text);
+}
+
+/* Bleibt beim Scrollen unten stehen, damit der Knopf immer erreichbar ist */
+.fuss {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: 12px 0 20px;
+  background: var(--hintergrund);
+}
+
+.text-knopf {
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--akzent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.text-knopf.gefahr {
+  color: var(--rot);
+}
+
+/* ---------- Statusfarben ---------- */
+[data-status="offen"]    { --farbe: var(--rot); }
+[data-status="gemeldet"] { --farbe: var(--gelb); }
+[data-status="arbeit"]   { --farbe: var(--blau); }
+[data-status="behoben"]  { --farbe: var(--gruen); }
+
+/* ---------- Karten in der Mängelliste ---------- */
+.karten {
+  display: grid;
+  gap: 12px;
+  padding: 0 0 12px;
+  list-style: none;
+}
+
+.karte {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 76px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.karte.oben {
+  align-items: flex-start;
+}
+
+.karte:active {
+  background: var(--linie);
+}
+
+.karte-bild {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.karte-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.karte-titel {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.karte-info {
+  display: block;
+  color: var(--text-leise);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+/* Zusätzliche Zeilen in der Chronik */
+.karte-zeit {
+  display: block;
+  color: var(--text-leise);
+  font-size: 15px;
+}
+
+.karte-auszug {
+  display: -webkit-box; /* zeigt höchstens zwei Zeilen */
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin-top: 8px;
+  overflow: hidden;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.karte-mangel {
+  display: block;
+  margin-top: 8px;
+  color: var(--akzent);
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.symbol {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--akzent) 14%, transparent);
+  color: var(--akzent);
+}
+
+.symbol svg {
+  width: 24px;
+  height: 24px;
+}
+
+.status {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--farbe) 14%, transparent);
+  color: var(--farbe);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Formular (füllt den ganzen Bildschirm) ---------- */
+dialog {
+  padding: 0;
+  border: 0;
+  background: var(--hintergrund);
+  color: var(--text);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.formular {
+  width: 100%;
+  max-width: 560px;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 auto;
+}
+
+.formular form {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: calc(16px + env(safe-area-inset-top)) 20px 0;
+}
+
+.formular .fuss {
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+
+.kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kopf h2 {
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.feld {
+  display: block;
+  min-width: 0;
+  margin-bottom: 20px;
+  padding: 0;
+  border: 0;
+}
+
+.feld > span,
+.feld > legend {
+  display: block;
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Zwei Felder nebeneinander, z. B. Datum und Uhrzeit */
+.paar {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 10px;
+}
+
+.feld > input,
+.feld > select,
+.feld > textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.feld > textarea {
+  resize: vertical;
+}
+
+/* Kleiner Pfeil rechts im Auswahlfeld */
+.feld > select {
+  padding-right: 40px;
+  background:
+    linear-gradient(45deg, transparent 50%, var(--text-leise) 50%) calc(100% - 22px) 50% / 6px 6px no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--text-leise) 50%) calc(100% - 16px) 50% / 6px 6px no-repeat,
+    var(--flaeche);
+  text-overflow: ellipsis;
+}
+
+.feld ::placeholder {
+  color: var(--text-leise);
+  opacity: 1;
+}
+
+::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+/* Auswahl: große Felder statt kleiner Punkte */
+.auswahl {
+  --farbe: var(--akzent);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.auswahl label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 6px 8px;
+  border: 1px solid var(--rand);
+  border-radius: 12px;
+  background: var(--flaeche);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.auswahl input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.auswahl label:has(:checked) {
+  border-color: var(--farbe);
+  background: color-mix(in srgb, var(--farbe) 14%, var(--flaeche));
+  box-shadow: inset 0 0 0 1px var(--farbe);
+  color: var(--farbe);
+  font-weight: 600;
+}
+
+.auswahl label:has(:focus-visible) {
+  outline: 3px solid var(--akzent);
+  outline-offset: 2px;
+}
+
+/* ---------- Fotos ---------- */
+.foto-vorschau {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.foto-vorschau button {
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: var(--linie);
+  cursor: pointer;
+}
+
+.foto-vorschau img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.foto-status:not(:empty) {
+  margin-top: 8px;
+  color: var(--text-leise);
+  font-size: 15px;
+}
+
+/* Große Ansicht: immer dunkel, damit das Foto wirkt */
+.foto-ansicht {
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  background: #000000;
+}
+
+.foto-ansicht img {
+  display: block; /* sonst bleibt unten ein Spalt und es lässt sich scrollen */
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.foto-leiste {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+}
+
+.foto-leiste button {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(40 40 40 / 0.85);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.foto-leiste button:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* ---------- Rückfrage ---------- */
+.frage {
+  width: calc(100% - 40px);
+  max-width: 380px;
+  margin: auto;
+  padding: 24px 20px 20px;
+  border-radius: 18px;
+  background: var(--flaeche);
+}
+
+.frage h2 {
+  margin-bottom: 6px;
+  font-size: 20px;
+}
+
+.frage p {
+  margin-bottom: 20px;
+  color: var(--text-leise);
+  overflow-wrap: anywhere;
+}
+
+.frage form {
+  display: grid;
+  gap: 10px;
+}
+
+/* ---------- Liste auf der Seite "Mehr" ---------- */
+.gruppe {
+  margin: 12px 4px 8px;
+  color: var(--text-leise);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.liste {
+  margin-bottom: 12px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--flaeche);
+}
+
+.liste button {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 18px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.liste button + button {
+  border-top: 1px solid var(--linie);
+}
+
+.liste button:disabled {
+  opacity: 0.5;
+}
+
+.liste button:active {
+  background: var(--linie);
+}
+
+.liste button:focus-visible {
+  outline-offset: -3px;
+}
+
+.tipp {
+  margin-bottom: 12px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--akzent) 14%, transparent);
+}
+
+.fussnote {
+  margin: 8px 4px 24px;
+  color: var(--text-leise);
+  font-size: 15px;
+}
+
+/* ---------- Reiter unten ---------- */
+.reiter {
+  display: flex;
+  justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--linie);
+  background: var(--flaeche);
+}
+
+.reiter a {
+  flex: 1;
+  max-width: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 0;
+  color: var(--text-leise);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.reiter a:focus-visible {
+  outline-offset: -3px;
+}
+
+.reiter a[aria-current="page"] {
+  color: var(--akzent);
+  font-weight: 700;
+}
+
+svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Kurze Meldung ---------- */
+.meldung {
+  position: fixed;
+  right: 20px;
+  bottom: calc(160px + env(safe-area-inset-bottom));
+  left: 20px;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--text);
+  color: var(--hintergrund);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.meldung.sichtbar {
+  opacity: 1;
+}
+
+/* ---------- Druckansicht fürs PDF ----------
+   Beim Drucken verschwindet die App, und nur der Bereich "druck" bleibt übrig. */
+#druck {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 18mm 16mm;
+
+  /* Seitenzahl unten rechts, wenn der Browser das kann */
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    color: #555555;
+    font: 9pt system-ui, sans-serif;
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    display: block;
+    height: auto;
+    background: #ffffff;
+  }
+
+  body > * {
+    display: none !important;
+  }
+
+  body > #druck {
+    display: block !important;
+    color: #000000;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+
+  #druck h1 {
+    margin: 0 0 4pt;
+    font-size: 22pt;
+  }
+
+  #druck h2 {
+    margin: 20pt 0 8pt;
+    padding-bottom: 3pt;
+    border-bottom: 1.5pt solid #000000;
+    font-size: 15pt;
+    break-after: avoid;
+  }
+
+  #druck h3 {
+    font-size: 12pt;
+    overflow-wrap: anywhere;
+  }
+
+  .druck-wohnung {
+    font-size: 12pt;
+    font-weight: 600;
+  }
+
+  .druck-info {
+    color: #444444;
+    font-size: 10pt;
+  }
+
+  .druck-text {
+    margin-top: 4pt;
+    white-space: pre-wrap; /* behält Zeilenumbrüche bei */
+    overflow-wrap: anywhere;
+  }
+
+  .druck-teil {
+    margin-bottom: 14pt;
+  }
+
+  /* Überschrift nicht am Seitenende allein lassen */
+  .druck-kopf {
+    break-inside: avoid;
+    break-after: avoid;
+  }
+
+  .druck-teil.druck-kopf {
+    break-after: auto;
+  }
+
+  /* Fotos zu zweit nebeneinander, nie über zwei Seiten zerschnitten */
+  #druck figure {
+    display: inline-block;
+    width: 48%;
+    margin: 8pt 1.5% 0 0;
+    vertical-align: top;
+    break-inside: avoid;
+  }
+
+  #druck figure img {
+    display: block;
+    max-width: 100%;
+    max-height: 95mm;
+  }
+
+  #druck figcaption {
+    margin-top: 2pt;
+    color: #444444;
+    font-size: 9pt;
+  }
+}
