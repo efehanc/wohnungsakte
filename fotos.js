@@ -5,14 +5,14 @@
 const MAX_KANTE = 1600; // längste Seite in Pixeln
 const QUALITAET = 0.8; // 1 = beste Qualität, größte Datei
 
-async function verkleinere(datei) {
+async function verkleinere(datei, maxKante = MAX_KANTE) {
   const adresse = URL.createObjectURL(datei);
   try {
     const bild = new Image();
     bild.src = adresse;
     await bild.decode(); // wartet, bis das Bild gelesen ist, sonst Fehler
 
-    const faktor = Math.min(1, MAX_KANTE / Math.max(bild.naturalWidth, bild.naturalHeight));
+    const faktor = Math.min(1, maxKante / Math.max(bild.naturalWidth, bild.naturalHeight));
     const leinwand = document.createElement("canvas");
     leinwand.width = Math.round(bild.naturalWidth * faktor);
     leinwand.height = Math.round(bild.naturalHeight * faktor);
@@ -41,18 +41,25 @@ function bildAdresse(foto) {
 }
 
 // ---------- Fotos im Formular ----------
+// Funktioniert mit jedem Formular, in dem es Elemente mit den Klassen
+// "foto-vorschau", "foto-status" und "foto-eingabe" gibt (Mangel und Zählerstand).
 
 const fotoDialog = document.getElementById("foto-dialog");
-const fotoStatus = document.getElementById("foto-status");
 
-let formularFotos = []; // die Fotos des Mangels, der gerade offen ist
+let fotoFormular; // das Formular, das gerade offen ist
+let formularFotos = []; // die Fotos darin
 let fotosInArbeit = 0; // größer als 0, solange noch verkleinert wird
 let gezeigtesFoto; // das Foto in der großen Ansicht
 
-function setzeFormularFotos(fotos) {
+function setzeFormularFotos(formular, fotos) {
+  fotoFormular = formular;
   formularFotos = [...fotos];
-  fotoStatus.textContent = "";
+  setzeFotoStatus("");
   zeigeFormularFotos();
+}
+
+function setzeFotoStatus(text) {
+  fotoFormular.querySelector(".foto-status").textContent = text;
 }
 
 function zeigeFormularFotos() {
@@ -69,11 +76,11 @@ function zeigeFormularFotos() {
     return knopf;
   });
 
-  document.getElementById("foto-vorschau").replaceChildren(...vorschau);
-  document.getElementById("foto-vorschau").hidden = vorschau.length === 0;
+  fotoFormular.querySelector(".foto-vorschau").replaceChildren(...vorschau);
+  fotoFormular.querySelector(".foto-vorschau").hidden = vorschau.length === 0;
 
   // Erst speichern lassen, wenn alle Fotos fertig sind
-  document.getElementById("mangel-speichern").disabled = fotosInArbeit > 0;
+  fotoFormular.querySelector("[type=submit]").disabled = fotosInArbeit > 0;
 }
 
 async function fuegeFotosHinzu(ereignis) {
@@ -81,11 +88,11 @@ async function fuegeFotosHinzu(ereignis) {
   ereignis.target.value = ""; // damit man dasselbe Foto noch einmal wählen kann
   if (dateien.length === 0) return;
 
-  const ziel = formularFotos; // merken, falls inzwischen ein anderer Mangel geöffnet wird
+  const ziel = formularFotos; // merken, falls inzwischen etwas anderes geöffnet wird
   let fehlgeschlagen = 0;
 
   fotosInArbeit++;
-  fotoStatus.textContent = dateien.length === 1 ? "Foto wird verkleinert …" : "Fotos werden verkleinert …";
+  setzeFotoStatus(dateien.length === 1 ? "Foto wird verkleinert …" : "Fotos werden verkleinert …");
   zeigeFormularFotos();
 
   for (const datei of dateien) {
@@ -107,10 +114,10 @@ async function fuegeFotosHinzu(ereignis) {
 
   if (ziel !== formularFotos) return;
   if (fehlgeschlagen === 0) {
-    fotoStatus.textContent = "";
+    setzeFotoStatus("");
   } else {
     const anzahl = fehlgeschlagen === 1 ? "Ein Foto konnte" : `${fehlgeschlagen} Fotos konnten`;
-    fotoStatus.textContent = `${anzahl} nicht gelesen werden. Am besten klappt es mit JPEG oder PNG.`;
+    setzeFotoStatus(`${anzahl} nicht gelesen werden. Am besten klappt es mit JPEG oder PNG.`);
   }
 }
 
@@ -123,7 +130,7 @@ function oeffneFoto(foto) {
 }
 
 async function entferneFoto() {
-  const sicher = await frage("Foto entfernen?", "Sobald du den Mangel speicherst, ist es endgültig weg.", "Entfernen");
+  const sicher = await frage("Foto entfernen?", "Sobald du speicherst, ist es endgültig weg.", "Entfernen");
   if (!sicher) return;
 
   formularFotos.splice(formularFotos.indexOf(gezeigtesFoto), 1);
@@ -133,7 +140,8 @@ async function entferneFoto() {
 
 // ---------- Knöpfe verbinden ----------
 
-document.getElementById("foto-aufnehmen").addEventListener("change", fuegeFotosHinzu);
-document.getElementById("foto-auswaehlen").addEventListener("change", fuegeFotosHinzu);
+for (const eingabe of document.querySelectorAll(".foto-eingabe")) {
+  eingabe.addEventListener("change", fuegeFotosHinzu);
+}
 document.getElementById("foto-schliessen").addEventListener("click", () => fotoDialog.close());
 document.getElementById("foto-entfernen").addEventListener("click", entferneFoto);

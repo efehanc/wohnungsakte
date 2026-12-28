@@ -76,7 +76,7 @@ function oeffneMangel(mangel) {
   for (const feld of ["titel", "raum", "datum", "status", "beschreibung"]) {
     mangelFormular.elements[feld].value = offenerMangel[feld];
   }
-  setzeFormularFotos(offenerMangel.fotos ?? []);
+  setzeFormularFotos(mangelFormular, offenerMangel.fotos ?? []);
   zeigeEintraegeZumMangel(); // steht in chronik.js
 
   document.getElementById("mangel-ueberschrift").textContent = neu ? "Neuer Mangel" : "Mangel bearbeiten";

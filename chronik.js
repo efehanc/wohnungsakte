@@ -122,9 +122,13 @@ function zeigeEintraegeZumMangel() {
 
 // ---------- Formular ----------
 
-function fuelleMangelAuswahl() {
+// Füllt ein Auswahlfeld mit allen Mängeln, hier und beim Geld
+function fuelleMangelAuswahl(auswahl, mangelId) {
   const moeglich = alleMaengel.map((mangel) => new Option(mangel.titel, mangel.id));
-  chronikFormular.elements.mangelId.replaceChildren(new Option("Kein Mangel", ""), ...moeglich);
+  auswahl.replaceChildren(new Option("Kein Mangel", ""), ...moeglich);
+  auswahl.value = mangelId;
+  // Wurde der verknüpfte Mangel inzwischen gelöscht, steht hier wieder "Kein Mangel"
+  if (auswahl.selectedIndex === -1) auswahl.value = "";
 }
 
 // Ohne Angabe wird ein neuer Eintrag angelegt, sonst der übergebene bearbeitet
@@ -143,12 +147,10 @@ function oeffneEintrag(eintrag) {
     erstellt: new Date().toISOString(),
   };
 
-  fuelleMangelAuswahl();
-  for (const feld of ["art", "titel", "kontakt", "datum", "uhrzeit", "mangelId", "text"]) {
+  for (const feld of ["art", "titel", "kontakt", "datum", "uhrzeit", "text"]) {
     chronikFormular.elements[feld].value = offenerEintrag[feld];
   }
-  // Wurde der verknüpfte Mangel inzwischen gelöscht, steht hier wieder "Kein Mangel"
-  if (chronikFormular.elements.mangelId.selectedIndex === -1) chronikFormular.elements.mangelId.value = "";
+  fuelleMangelAuswahl(chronikFormular.elements.mangelId, offenerEintrag.mangelId);
 
   document.getElementById("chronik-ueberschrift").textContent = neu ? "Neuer Eintrag" : "Eintrag bearbeiten";
   document.getElementById("chronik-loeschen").hidden = neu;

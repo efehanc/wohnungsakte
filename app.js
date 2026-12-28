@@ -2,7 +2,7 @@
 // Welche Seite offen ist, steht hinten in der Adresse, z. B. "#chronik".
 // So bleibt der Reiter auch nach dem Neuladen erhalten.
 
-const seiten = ["maengel", "chronik", "mehr"];
+const seiten = ["maengel", "chronik", "geld", "zaehler", "mehr"];
 
 function zeigeSeite() {
   const gewuenscht = location.hash.slice(1); // "#chronik" wird zu "chronik"
@@ -100,25 +100,60 @@ function frageVerwerfen() {
 
 let alleMaengel = [];
 let alleEintraege = [];
+let allePosten = [];
+let alleKosten = [];
+let alleZaehler = [];
+let alleStaende = [];
+let alleAbrechnungen = [];
+let monatsmiete; // fehlt, solange keine eingerichtet ist
+let wgKonto; // fehlt ebenso, bis es eingerichtet ist
+let geladenAm; // damit wir merken, wenn ein neuer Tag beginnt
+
+async function ladeEinstellung(id) {
+  return (await ladeAlle("einstellungen")).find((eintrag) => eintrag.id === id);
+}
 
 async function aktualisiere() {
   try {
     alleMaengel = await ladeAlle("maengel");
     alleEintraege = await ladeAlle("chronik");
+    await legeFaelligeMietenAn(); // steht in miete.js
+    allePosten = await ladeAlle("posten");
+    alleKosten = await ladeAlle("kosten");
+    alleZaehler = await ladeAlle("zaehler");
+    alleStaende = await ladeAlle("staende");
+    alleAbrechnungen = await ladeAlle("abrechnungen");
+    monatsmiete = await ladeEinstellung("miete");
+    wgKonto = await ladeEinstellung("wg");
   } catch (fehler) {
     console.error(fehler);
     await zeigeFehler("Deine Daten konnten nicht geladen werden. Lade die App neu. Im privaten Modus kann das Speichern gesperrt sein.");
     return;
   }
 
+  geladenAm = heute();
   alleMaengel.sort(behobeneNachUnten);
+  alleZaehler.sort(zaehlerReihenfolge);
   zeigeMaengel();
   zeigeChronik();
+  zeigeWg();
+  zeigeGeld();
+  zeigeZaehler();
+  zeigeAbrechnungen();
   if (mangelDialog.open) zeigeEintraegeZumMangel();
+  if (postenDialog.open) zeigeZahlungen();
+  if (wgDialog.open) zeigeWgDetails();
+  if (zaehlerDialog.open) zeigeStaendeZumZaehler();
 }
 
 // Startet, sobald alle Dateien geladen sind
 document.addEventListener("DOMContentLoaded", aktualisiere);
+
+// Am Handy bleibt die App oft tagelang im Hintergrund offen. Holt man sie an einem neuen
+// Tag nach vorn, können neue Mieten fällig oder Fristen abgelaufen sein.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && geladenAm && geladenAm !== heute()) aktualisiere();
+});
 
 // ---------- Installieren und Offline ----------
 

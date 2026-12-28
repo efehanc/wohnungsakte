@@ -14,7 +14,7 @@
 </head>
 <body>
 
-  <!-- Der Inhalt: drei Seiten, von denen immer nur eine sichtbar ist -->
+  <!-- Der Inhalt: fünf Seiten, von denen immer nur eine sichtbar ist -->
   <main>
 
     <section class="seite" id="seite-maengel">
@@ -43,10 +43,81 @@
       </div>
     </section>
 
+    <section class="seite" id="seite-geld" hidden>
+      <h1>Geld</h1>
+      <div class="stand" id="wg-einrichten" hidden>
+        <p class="karte-titel">WG-Konto</p>
+        <p class="karte-info">Zahlt ihr von einem gemeinsamen Konto? Dann zeigt die App, was jeden Monat reinkommt, was abgeht und ob es reicht.</p>
+        <button class="knopf zweitrangig" type="button" id="wg-neu">WG-Konto einrichten</button>
+      </div>
+      <div id="wg-uebersicht" hidden>
+        <h2 class="gruppe">WG-Konto</h2>
+        <div class="stand">
+          <div class="stand-kopf">
+            <span class="karte-titel">Kontostand</span>
+            <button class="text-knopf" type="button" id="wg-details" aria-label="Details zum WG-Konto">Details</button>
+          </div>
+          <p class="stand-betrag" id="wg-stand"></p>
+          <p class="karte-frist vorbei" id="wg-warnung"></p>
+          <p class="karte-info" id="wg-datum"></p>
+          <button class="knopf zweitrangig" type="button" id="wg-stand-neu">Stand aktualisieren</button>
+        </div>
+        <div class="liste" id="wg-monat"></div>
+      </div>
+      <h2 class="gruppe" id="geld-titel" hidden>Offen und bezahlt</h2>
+      <div class="liste" id="geld-uebersicht"></div>
+      <div class="stand" id="miete-einrichten" hidden>
+        <p class="karte-titel">Monatliche Miete</p>
+        <p class="karte-info">Einmal eintragen, dann legt die App jeden Monat einen offenen Posten an.</p>
+        <button class="knopf zweitrangig" type="button" id="miete-neu">Miete einrichten</button>
+      </div>
+      <div id="posten-liste"></div>
+      <div class="leer" id="posten-leer" hidden>
+        <svg class="leer-bild" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.9a4 4 0 1 0 0 6.2M7.8 11h5M7.8 13.2h5"/></svg>
+        <h2>Noch keine Posten</h2>
+        <p>Halte hier fest, was der Haushalt zahlen muss, schon bezahlt hat und zurückbekommt.</p>
+      </div>
+      <div class="fuss">
+        <button class="knopf" type="button" id="posten-neu">Posten hinzufügen</button>
+      </div>
+    </section>
+
+    <section class="seite" id="seite-zaehler" hidden>
+      <h1>Zähler</h1>
+      <div id="hochrechnung" hidden>
+        <h2 class="gruppe">Hochrechnung</h2>
+        <ul class="karten" id="abrechnung-liste"></ul>
+        <div class="stand" id="abrechnung-leer">
+          <p class="karte-titel">Reicht dein Abschlag?</p>
+          <p class="karte-info">Trage Preise und Abschlag ein, dann schätzt die App Nachzahlung oder Guthaben.</p>
+          <button class="knopf zweitrangig" type="button" id="abrechnung-erste">Abrechnung anlegen</button>
+        </div>
+        <button class="text-knopf" type="button" id="abrechnung-weitere">Weitere Abrechnung anlegen</button>
+        <h2 class="gruppe">Zählerstände</h2>
+      </div>
+      <ul class="karten" id="zaehler-liste" hidden></ul>
+      <div class="leer" id="zaehler-leer" hidden>
+        <svg class="leer-bild" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 18a9 9 0 1 1 13 0"/><path d="m12 12 3.5-3.5"/><circle cx="12" cy="12" r="1.2"/></svg>
+        <h2>Noch keine Zähler</h2>
+        <p>Lege Zähler für Strom, Wasser oder Heizung an und halte die Stände mit Datum und Foto fest.</p>
+      </div>
+      <div class="fuss">
+        <button class="knopf" type="button" id="zaehler-neu">Zähler anlegen</button>
+      </div>
+    </section>
+
     <section class="seite" id="seite-mehr" hidden>
       <h1>Mehr</h1>
 
       <p class="tipp" id="installieren" hidden></p>
+
+      <h2 class="gruppe">Gemeinsam nutzen</h2>
+      <div class="liste">
+        <button type="button" id="anmelden">Anmelden</button>
+        <button type="button" id="abgleichen" hidden>Jetzt abgleichen</button>
+        <button type="button" id="abmelden" hidden>Abmelden</button>
+      </div>
+      <p class="fussnote" id="abgleich-stand" role="status"></p>
 
       <h2 class="gruppe">Backup</h2>
       <div class="liste">
@@ -61,7 +132,12 @@
         <button type="button" id="pdf-oeffnen">Als PDF exportieren</button>
       </div>
 
-      <p class="fussnote">Deine Daten liegen nur auf diesem Gerät. Geht es verloren, hilft nur ein Backup.</p>
+      <h2 class="gruppe">Geld</h2>
+      <div class="liste">
+        <button type="button" id="miete-oeffnen">Monatliche Miete</button>
+      </div>
+
+      <p class="fussnote" id="daten-hinweis"></p>
     </section>
 
   </main>
@@ -78,6 +154,14 @@
     <a href="#chronik">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5v5"/><circle cx="6" cy="7" r="2.2"/><circle cx="6" cy="17" r="2.2"/><path d="M12 7h8M12 17h6"/></svg>
       Chronik
+    </a>
+    <a href="#geld">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.9a4 4 0 1 0 0 6.2M7.8 11h5M7.8 13.2h5"/></svg>
+      Geld
+    </a>
+    <a href="#zaehler">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 18a9 9 0 1 1 13 0"/><path d="m12 12 3.5-3.5"/><circle cx="12" cy="12" r="1.2"/></svg>
+      Zähler
     </a>
     <a href="#mehr">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
@@ -114,13 +198,13 @@
 
       <fieldset class="feld">
         <legend>Fotos</legend>
-        <div class="foto-vorschau" id="foto-vorschau" hidden></div>
+        <div class="foto-vorschau" hidden></div>
         <div class="auswahl">
           <!-- capture öffnet auf dem Handy direkt die Kamera -->
-          <label><input id="foto-aufnehmen" type="file" accept="image/*" capture="environment">Aufnehmen</label>
-          <label><input id="foto-auswaehlen" type="file" accept="image/*" multiple>Auswählen</label>
+          <label><input class="foto-eingabe" type="file" accept="image/*" capture="environment">Aufnehmen</label>
+          <label><input class="foto-eingabe" type="file" accept="image/*" multiple>Auswählen</label>
         </div>
-        <p class="foto-status" id="foto-status" role="status"></p>
+        <p class="foto-status" role="status"></p>
       </fieldset>
 
       <label class="feld">
@@ -156,7 +240,7 @@
       <button class="text-knopf gefahr" type="button" id="mangel-loeschen">Mangel löschen</button>
 
       <div class="fuss">
-        <button class="knopf" type="submit" id="mangel-speichern">Speichern</button>
+        <button class="knopf" type="submit">Speichern</button>
       </div>
     </form>
   </dialog>
@@ -242,6 +326,472 @@
     </form>
   </dialog>
 
+  <!-- Vorlage für einen offenen Posten auf der Seite "Geld". geld.js füllt sie aus. -->
+  <template id="posten-offen-vorlage">
+    <li class="stand">
+      <div class="stand-kopf">
+        <span class="karte-titel"></span>
+        <button class="text-knopf" type="button">Details</button>
+      </div>
+      <p class="stand-betrag kleiner"></p>
+      <p class="karte-frist"></p>
+      <p class="karte-info"></p>
+      <button class="knopf zweitrangig" type="button"></button>
+    </li>
+  </template>
+
+  <!-- Kleine Karte mit einem Betrag rechts: erledigte Posten und Kosten der WG -->
+  <template id="betrag-vorlage">
+    <li>
+      <button class="karte" type="button">
+        <span class="karte-text">
+          <span class="karte-titel"></span>
+          <span class="karte-info"></span>
+        </span>
+        <span class="karte-betrag"></span>
+      </button>
+    </li>
+  </template>
+
+  <!-- Formular: neuer Posten oder Posten bearbeiten -->
+  <dialog class="formular" id="posten-dialog" aria-labelledby="posten-ueberschrift">
+    <form id="posten-formular" autocomplete="off">
+      <div class="kopf">
+        <h2 id="posten-ueberschrift">Neuer Posten</h2>
+        <button class="text-knopf" type="button" id="posten-abbrechen">Abbrechen</button>
+      </div>
+
+      <div class="feld" id="posten-zahlungen" hidden>
+        <span>Zahlungen</span>
+        <div class="liste" id="posten-zahlungen-liste"></div>
+      </div>
+
+      <label class="feld">
+        <span>Was ist es?</span>
+        <select name="art"></select>
+      </label>
+
+      <label class="feld">
+        <span>Genauer (freiwillig)</span>
+        <input name="titel" type="text" maxlength="80" placeholder="z. B. Abrechnung 2025">
+      </label>
+
+      <label class="feld">
+        <span>Betrag in Euro</span>
+        <!-- inputmode zeigt am Handy die Zahlentastatur mit Komma -->
+        <input name="betrag" type="text" inputmode="decimal" maxlength="14" placeholder="z. B. 250,00">
+      </label>
+
+      <label class="feld" id="posten-minderung" hidden>
+        <span>Davon gemindert in Euro (freiwillig)</span>
+        <input name="minderung" type="text" inputmode="decimal" maxlength="14" placeholder="z. B. 80,00">
+        <span class="hinweis" id="posten-rest" role="status"></span>
+      </label>
+
+      <label class="feld" id="posten-mangel" hidden>
+        <span>Wegen welchem Mangel?</span>
+        <select name="mangelId"></select>
+      </label>
+
+      <label class="feld">
+        <span>Fällig am (leer lassen, wenn es keine Frist gibt)</span>
+        <input name="faellig" type="date">
+      </label>
+
+      <button class="text-knopf gefahr" type="button" id="posten-loeschen">Posten löschen</button>
+
+      <div class="fuss">
+        <button class="knopf" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Formular: eine Zahlung zu einem Posten -->
+  <dialog class="formular" id="zahlung-dialog" aria-labelledby="zahlung-ueberschrift">
+    <form id="zahlung-formular" autocomplete="off">
+      <div class="kopf">
+        <h2 id="zahlung-ueberschrift"></h2>
+        <button class="text-knopf" type="button" id="zahlung-abbrechen">Abbrechen</button>
+      </div>
+
+      <p class="untertitel" id="zahlung-posten"></p>
+
+      <label class="feld">
+        <span>Betrag in Euro</span>
+        <input name="betrag" type="text" inputmode="decimal" maxlength="14" placeholder="z. B. 100,00">
+        <span class="hinweis" id="zahlung-danach" role="status"></span>
+      </label>
+
+      <label class="feld">
+        <span>Datum</span>
+        <input name="datum" type="date" required>
+      </label>
+
+      <button class="text-knopf gefahr" type="button" id="zahlung-loeschen">Zahlung löschen</button>
+
+      <div class="fuss">
+        <button class="knopf" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Formular: monatliche Miete, miete.js legt daraus jeden Monat einen Posten an -->
+  <dialog class="formular" id="miete-dialog" aria-labelledby="miete-ueberschrift">
+    <form id="miete-formular" autocomplete="off">
+      <div class="kopf">
+        <h2 id="miete-ueberschrift">Monatliche Miete</h2>
+        <button class="text-knopf" type="button" id="miete-abbrechen">Abbrechen</button>
+      </div>
+
+      <p class="untertitel" id="miete-hinweis"></p>
+
+      <label class="feld">
+        <span>Miete im Monat in Euro</span>
+        <input name="betrag" type="text" inputmode="decimal" maxlength="14" placeholder="z. B. 900,00">
+        <span class="hinweis">Der ganze Betrag für die Wohnung, mit der Vorauszahlung für Nebenkosten.</span>
+      </label>
+
+      <label class="feld">
+        <span>Fällig an welchem Tag im Monat?</span>
+        <select name="tag"></select>
+        <span class="hinweis">Steht im Mietvertrag. Oft ist es der dritte Werktag, dann nimm den 3.</span>
+      </label>
+
+      <label class="feld" id="miete-aufteilung">
+        <span>Wer trägt das?</span>
+        <select name="aufteilung"></select>
+      </label>
+
+      <label class="feld" id="miete-eigen" hidden>
+        <span></span>
+        <input name="eigen" type="text" inputmode="decimal" maxlength="14" placeholder="z. B. 400,00">
+        <span class="hinweis" role="status"></span>
+      </label>
+
+      <label class="feld" id="miete-ab">
+        <span>Ab welchem Monat eintragen?</span>
+        <select name="ab"></select>
+      </label>
+
+      <label class="feld" id="miete-bezahlt" hidden>
+        <span>Sind die Mieten bis heute schon bezahlt?</span>
+        <select name="bezahlt" required>
+          <option value="">Bitte wählen</option>
+          <option value="ja">Ja, alle pünktlich bezahlt</option>
+          <option value="nein">Nein, erst mal offen eintragen</option>
+        </select>
+        <span class="hinweis">Bei „Ja“ gilt der Fälligkeitstag als Zahldatum. Du kannst jede Miete danach ändern.</span>
+      </label>
+
+      <button class="text-knopf gefahr" type="button" id="miete-beenden">Monatliche Miete beenden</button>
+
+      <div class="fuss">
+        <button class="knopf" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Alles zum WG-Konto, wg.js füllt es aus -->
+  <dialog class="formular" id="wg-dialog" aria-labelledby="wg-ueberschrift">
+    <div class="inhalt">
+      <div class="kopf">
+        <h2 id="wg-ueberschrift">WG-Konto</h2>
+        <button class="text-knopf" type="button" id="wg-schliessen">Fertig</button>
+      </div>
+
+      <h3 class="gruppe">Überweisungen im Monat</h3>
+      <div class="liste" id="wg-ueberweisungen"></div>
+
+      <h3 class="gruppe">Kosten im Monat</h3>
+      <ul class="karten" id="wg-kosten"></ul>
+      <div class="liste" id="wg-kosten-summe"></div>
+      <button class="text-knopf" type="button" id="kosten-neu">Kosten hinzufügen</button>
+
+      <h3 class="gruppe">So entwickelt sich der Kontostand</h3>
+      <div class="liste" id="wg-vorschau"></div>
+      <p class="fussnote">Geschätzt: Jeden Monat kommt und geht dasselbe. Einkäufe, offene Rechnungen und Nachzahlungen sind nicht eingerechnet.</p>
+
+      <h3 class="gruppe">Nebenkosten-Nachzahlung</h3>
+      <div class="liste" id="wg-nachzahlung"></div>
+      <p class="fussnote" id="wg-nachzahlung-hinweis"></p>
+
+      <div class="fuss">
+        <button class="knopf" type="button" id="wg-aendern">Angaben ändern</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Formular: Angaben zum WG-Konto. Die Namen stehen nur in der Datenbank, nie im Code. -->
+  <dialog class="formular" id="wg-angaben-dialog" aria-labelledby="wg-angaben-ueberschrift">
+    <form id="wg-formular" autocomplete="off">
+      <div class="kopf">
+        <h2 id="wg-angaben-ueberschrift">WG-Konto</h2>
+        <button class="text-knopf" type="button" id="wg-abbrechen">Abbrechen</button>
+      </div>
+
+      <div class="paar gleich">
+        <label class="feld">
+          <span>Stand in Euro</span>
+          <input name="stand" type="text" inputmode="decimal" maxlength="14" placeholder="z. B. 500,00">
+        </label>
+        <label class="feld">
+          <span>Stand vom</span>
+          <input name="standDatum" type="date" required>
+        </label>
+      </div>
+
+      <h3 class="zwischentitel">Wer überweist wie viel im Monat?</h3>
+
+      <div class="paar">
+        <label class="feld">
+          <span>Erste Person</span>
+          <input name="nameA" type="text" maxlength="30" required placeholder="Name">
+        </label>
+        <label class="feld">
+          <span>Betrag in Euro</span>
+          <input name="vonA" type="text" inputmode="decimal" maxlength="14" placeholder="z. B. 600">
+        </label>
+      </div>
+
+      <div class="paar">
+        <label class="feld">
+          <span>Zweite Person</span>
+          <input name="nameB" type="text" maxlength="30" required placeholder="Name">
+        </label>
+        <label class="feld">
+          <span>Betrag in Euro</span>
+          <input name="vonB" type="text" inputmode="decimal" maxlength="14" placeholder="z. B. 600">
+        </label>
+      </div>
+
+      <h3 class="zwischentitel">Nebenkosten-Nachzahlung</h3>
+
+      <label class="feld">
+        <span>Womit rechnet ihr? In Euro (freiwillig)</span>
+        <input name="nachzahlung" type="text" inputmode="decimal" maxlength="14" placeholder="z. B. 400,00">
+      </label>
+
+      <label class="feld" id="wg-nachzahlung-monat" hidden>
+        <span>Wann kommt sie ungefähr?</span>
+        <select name="nachzahlungMonat" required></select>
+      </label>
+
+      <button class="text-knopf gefahr" type="button" id="wg-entfernen">WG-Konto entfernen</button>
+
+      <div class="fuss">
+        <button class="knopf" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Formular: Kosten, die regelmäßig vom WG-Konto abgehen -->
+  <dialog class="formular" id="kosten-dialog" aria-labelledby="kosten-ueberschrift">
+    <form id="kosten-formular" autocomplete="off">
+      <div class="kopf">
+        <h2 id="kosten-ueberschrift"></h2>
+        <button class="text-knopf" type="button" id="kosten-abbrechen">Abbrechen</button>
+      </div>
+
+      <label class="feld">
+        <span>Wofür?</span>
+        <input name="name" type="text" maxlength="60" required placeholder="z. B. Internet">
+      </label>
+
+      <label class="feld">
+        <span>Betrag in Euro</span>
+        <input name="betrag" type="text" inputmode="decimal" maxlength="14" placeholder="z. B. 40,00">
+      </label>
+
+      <label class="feld">
+        <span>Wie oft geht das ab?</span>
+        <select name="turnus"></select>
+        <span class="hinweis" id="kosten-monatlich" role="status"></span>
+      </label>
+
+      <label class="feld" id="kosten-aufteilung">
+        <span>Wer trägt das?</span>
+        <select name="aufteilung"></select>
+      </label>
+
+      <label class="feld" id="kosten-eigen" hidden>
+        <span></span>
+        <input name="eigen" type="text" inputmode="decimal" maxlength="14" placeholder="z. B. 400,00">
+        <span class="hinweis" role="status"></span>
+      </label>
+
+      <button class="text-knopf gefahr" type="button" id="kosten-loeschen">Kosten löschen</button>
+
+      <div class="fuss">
+        <button class="knopf" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Vorlage für einen Zähler in der Liste. zaehler.js füllt sie aus. -->
+  <template id="zaehler-vorlage">
+    <li class="stand">
+      <div class="stand-kopf">
+        <span class="karte-titel"></span>
+        <button class="text-knopf" type="button">Details</button>
+      </div>
+      <p class="stand-betrag"></p>
+      <p class="karte-info"></p>
+      <button class="knopf zweitrangig" type="button">Stand eintragen</button>
+    </li>
+  </template>
+
+  <!-- Formular: neuer Zähler oder Zähler bearbeiten -->
+  <dialog class="formular" id="zaehler-dialog" aria-labelledby="zaehler-ueberschrift">
+    <form id="zaehler-formular" autocomplete="off">
+      <div class="kopf">
+        <h2 id="zaehler-ueberschrift">Neuer Zähler</h2>
+        <button class="text-knopf" type="button" id="zaehler-abbrechen">Abbrechen</button>
+      </div>
+
+      <div class="feld" id="zaehler-staende" hidden>
+        <span>Stände</span>
+        <div class="liste" id="zaehler-staende-liste"></div>
+      </div>
+
+      <fieldset class="feld">
+        <legend>Was misst er?</legend>
+        <div class="auswahl">
+          <label><input name="art" type="radio" value="strom">Strom</label>
+          <label><input name="art" type="radio" value="heizung">Heizung</label>
+          <label><input name="art" type="radio" value="gas">Gas zum Heizen</label>
+          <label><input name="art" type="radio" value="kochgas">Gas zum Kochen</label>
+          <label><input name="art" type="radio" value="kaltwasser">Kaltwasser</label>
+          <label><input name="art" type="radio" value="warmwasser">Warmwasser</label>
+        </div>
+      </fieldset>
+
+      <label class="feld">
+        <span>Einheit (steht auf dem Zähler)</span>
+        <select name="einheit"></select>
+      </label>
+
+      <label class="feld">
+        <span>Wo ist er? (freiwillig)</span>
+        <input name="ort" type="text" maxlength="60" placeholder="z. B. Bad">
+      </label>
+
+      <label class="feld">
+        <span>Zählernummer (freiwillig)</span>
+        <input name="nummer" type="text" maxlength="40">
+      </label>
+
+      <button class="text-knopf gefahr" type="button" id="zaehler-loeschen">Zähler löschen</button>
+
+      <div class="fuss">
+        <button class="knopf" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Formular: Stand eintragen oder bearbeiten -->
+  <dialog class="formular" id="stand-dialog" aria-labelledby="stand-ueberschrift">
+    <form id="stand-formular" autocomplete="off">
+      <div class="kopf">
+        <h2 id="stand-ueberschrift">Neuer Stand</h2>
+        <button class="text-knopf" type="button" id="stand-abbrechen">Abbrechen</button>
+      </div>
+
+      <p class="untertitel" id="stand-zaehler"></p>
+
+      <label class="feld">
+        <span>Stand in <span id="stand-einheit"></span></span>
+        <input name="wert" type="text" inputmode="decimal" maxlength="12" placeholder="z. B. 1234,5">
+        <span class="hinweis" id="stand-verbrauch" role="status"></span>
+      </label>
+
+      <fieldset class="feld">
+        <legend>Foto vom Zähler</legend>
+        <div class="foto-vorschau" hidden></div>
+        <div class="auswahl">
+          <!-- capture öffnet auf dem Handy direkt die Kamera -->
+          <label><input class="foto-eingabe" type="file" accept="image/*" capture="environment">Aufnehmen</label>
+          <label><input class="foto-eingabe" type="file" accept="image/*" multiple>Auswählen</label>
+        </div>
+        <p class="foto-status" role="status"></p>
+      </fieldset>
+
+      <label class="feld">
+        <span>Abgelesen am</span>
+        <input name="datum" type="date" required>
+      </label>
+
+      <button class="text-knopf gefahr" type="button" id="stand-loeschen">Stand löschen</button>
+
+      <div class="fuss">
+        <button class="knopf" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Vorlage für eine Abrechnung in der Liste. hochrechnung.js füllt sie aus. -->
+  <template id="abrechnung-vorlage">
+    <li class="stand">
+      <div class="stand-kopf">
+        <span class="karte-titel"></span>
+        <button class="text-knopf" type="button">Details</button>
+      </div>
+      <p class="stand-betrag"></p>
+      <p class="karte-info"></p>
+    </li>
+  </template>
+
+  <!-- Vorlage für den Preis eines Zählers im Formular darunter -->
+  <template id="preis-vorlage">
+    <label class="feld">
+      <span></span>
+      <input type="text" inputmode="decimal" maxlength="12">
+    </label>
+  </template>
+
+  <!-- Formular: neue Abrechnung oder Abrechnung bearbeiten -->
+  <dialog class="formular" id="abrechnung-dialog" aria-labelledby="abrechnung-ueberschrift">
+    <form id="abrechnung-formular" autocomplete="off">
+      <div class="kopf">
+        <h2 id="abrechnung-ueberschrift">Neue Abrechnung</h2>
+        <button class="text-knopf" type="button" id="abrechnung-abbrechen">Abbrechen</button>
+      </div>
+
+      <div class="feld" id="abrechnung-rechnung" hidden>
+        <span>So rechnet die App (für ein Jahr)</span>
+        <div class="liste" id="abrechnung-rechnung-liste"></div>
+      </div>
+
+      <label class="feld">
+        <span>Wofür ist die Abrechnung?</span>
+        <input name="name" type="text" required pattern=".*\S.*" title="Bitte einen Namen eingeben" maxlength="60" placeholder="z. B. Strom oder Nebenkosten">
+      </label>
+
+      <label class="feld">
+        <span>Abschlag im Monat in Euro</span>
+        <input name="abschlag" type="text" inputmode="decimal" maxlength="14" placeholder="z. B. 60,00">
+        <span class="hinweis">Bei Nebenkosten ist das die monatliche Vorauszahlung.</span>
+      </label>
+
+      <label class="feld">
+        <span>Feste Kosten im Jahr in Euro</span>
+        <input name="festkosten" type="text" inputmode="decimal" maxlength="14" placeholder="z. B. 120,00">
+        <span class="hinweis">Dein Anteil an allem, was nicht vom Verbrauch abhängt: Grundpreis, Müll, Hausmeister, Grundsteuer. Auch Kosten ohne eigenen Zähler gehören hierher.</span>
+      </label>
+
+      <div id="abrechnung-preise">
+        <h3 class="zwischentitel">Preise für den Verbrauch</h3>
+        <p class="untertitel">Sie stehen auf deiner letzten Abrechnung. Lass Zähler leer, die nicht hierher gehören.</p>
+        <div id="abrechnung-preise-liste"></div>
+      </div>
+
+      <button class="text-knopf gefahr" type="button" id="abrechnung-loeschen">Abrechnung löschen</button>
+
+      <div class="fuss">
+        <button class="knopf" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Auswahl für den PDF-Export -->
   <dialog class="formular" id="pdf-dialog" aria-labelledby="pdf-ueberschrift">
     <form id="pdf-formular" autocomplete="off">
@@ -275,12 +825,38 @@
   </dialog>
 
   <!-- Ein Foto groß ansehen -->
+  <dialog class="formular" id="anmelde-dialog" aria-labelledby="anmelde-ueberschrift">
+    <form id="anmelde-formular">
+      <div class="kopf">
+        <h2 id="anmelde-ueberschrift">Anmelden</h2>
+        <button class="text-knopf" type="button" id="anmelde-abbrechen">Abbrechen</button>
+      </div>
+
+      <label class="feld">
+        <span>E-Mail-Adresse</span>
+        <input name="mail" type="email" autocomplete="username" required>
+      </label>
+
+      <label class="feld">
+        <span>Passwort</span>
+        <input name="passwort" type="password" autocomplete="current-password" required>
+        <span class="hinweis" id="anmelde-hinweis" role="status"></span>
+      </label>
+
+      <button class="text-knopf" type="button" id="passwort-vergessen">Passwort vergessen?</button>
+
+      <div class="fuss">
+        <button class="knopf" type="submit">Anmelden</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog class="foto-ansicht" id="foto-dialog" aria-label="Foto">
     <div class="foto-leiste">
       <button type="button" id="foto-entfernen">Entfernen</button>
       <button type="button" id="foto-schliessen" autofocus>Schließen</button>
     </div>
-    <img id="foto-gross" alt="Foto des Mangels">
+    <img id="foto-gross" alt="Foto">
   </dialog>
 
   <!-- Kleine Rückfrage, z. B. vor dem Löschen -->
@@ -301,7 +877,14 @@
   <script src="fotos.js"></script>
   <script src="maengel.js"></script>
   <script src="chronik.js"></script>
+  <script src="geld.js"></script>
+  <script src="miete.js"></script>
+  <script src="wg.js"></script>
+  <script src="zaehler.js"></script>
+  <script src="hochrechnung.js"></script>
   <script src="backup.js"></script>
   <script src="pdf.js"></script>
+  <script src="anmeldung.js"></script>
+  <script src="abgleich.js"></script>
 </body>
 </html>

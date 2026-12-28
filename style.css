@@ -157,6 +157,7 @@ h1 {
 }
 
 .text-knopf {
+  flex: none; /* behält seine Breite, auch neben langem Text */
   min-height: 48px;
   padding: 0 4px;
   border: 0;
@@ -262,6 +263,14 @@ h1 {
   overflow-wrap: anywhere;
 }
 
+/* Geldbetrag rechts in der Karte. tabular-nums macht alle Ziffern gleich breit. */
+.karte-betrag {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .symbol {
   flex: none;
   display: grid;
@@ -310,7 +319,8 @@ dialog::backdrop {
   margin: 0 auto;
 }
 
-.formular form {
+.formular form,
+.formular .inhalt {
   display: flex;
   flex-direction: column;
   min-height: 100%;
@@ -335,6 +345,17 @@ dialog::backdrop {
   letter-spacing: -0.01em;
 }
 
+.zwischentitel {
+  margin: 8px 0 16px;
+  font-size: 18px;
+}
+
+.untertitel {
+  margin: -12px 0 16px;
+  color: var(--text-leise);
+  overflow-wrap: anywhere;
+}
+
 .feld {
   display: block;
   min-width: 0;
@@ -352,11 +373,22 @@ dialog::backdrop {
   font-weight: 600;
 }
 
+/* Kleiner Hinweis unter einem Feld */
+.feld > .hinweis {
+  margin: 8px 0 0;
+  color: var(--text-leise);
+  font-weight: 400;
+}
+
 /* Zwei Felder nebeneinander, z. B. Datum und Uhrzeit */
 .paar {
   display: grid;
   grid-template-columns: 3fr 2fr;
   gap: 10px;
+}
+
+.paar.gleich {
+  grid-template-columns: 1fr 1fr;
 }
 
 .feld > input,
@@ -420,6 +452,7 @@ dialog::backdrop {
   background: var(--flaeche);
   line-height: 1.25;
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .auswahl input {
@@ -550,6 +583,56 @@ dialog::backdrop {
   font-weight: 600;
 }
 
+/* Kasten mit einer großen Zahl: Posten, Zähler oder Hochrechnung */
+.stand {
+  padding: 16px 18px 18px;
+  border-radius: 14px;
+  background: var(--flaeche);
+  overflow-wrap: anywhere;
+}
+
+.stand-betrag {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.stand-betrag.kleiner {
+  font-size: 24px;
+}
+
+.karte-frist {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.karte-frist.vorbei {
+  color: var(--rot);
+}
+
+#miete-einrichten,
+#wg-einrichten,
+#wg-uebersicht .stand,
+#wg-kosten {
+  margin-bottom: 12px;
+}
+
+/* Name links, "Details" rechts */
+.stand-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: -8px;
+}
+
+.stand .knopf {
+  min-height: 48px;
+  margin-top: 12px;
+  font-size: 17px;
+}
+
 .liste {
   margin-bottom: 12px;
   overflow: hidden;
@@ -572,6 +655,49 @@ dialog::backdrop {
 
 .liste button + button {
   border-top: 1px solid var(--linie);
+}
+
+/* Eine Zeile der Rechnung: links was, rechts wie viel */
+.rechenzeile {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rechenzeile + .rechenzeile {
+  border-top: 1px solid var(--linie);
+}
+
+.rechenzeile > :last-child {
+  flex: none;
+}
+
+.rechenzeile.summe {
+  font-weight: 700;
+}
+
+.rechenzeile.vorbei {
+  color: var(--rot);
+  font-weight: 600;
+}
+
+/* Die wichtigsten Zahlen ganz oben beim Geld */
+.rechenzeile.gross {
+  align-items: baseline;
+  font-weight: 600;
+}
+
+.rechenzeile.gross > :last-child {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.liste .hinweis {
+  display: block;
+  color: var(--text-leise);
+  font-size: 15px;
 }
 
 .liste button:disabled {
@@ -597,6 +723,10 @@ dialog::backdrop {
   margin: 8px 4px 24px;
   color: var(--text-leise);
   font-size: 15px;
+}
+
+.fussnote.warnung {
+  color: var(--rot);
 }
 
 /* ---------- Reiter unten ---------- */
